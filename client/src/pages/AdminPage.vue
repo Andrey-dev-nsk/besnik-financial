@@ -22,7 +22,7 @@ const authHeaders = () => ({
 const login = async () => {
   loginError.value = ''
   try {
-    const res = await fetch(`http://${HOST}/api/auth/login`, {
+    const res = await fetch(`/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(loginForm.value)
@@ -48,9 +48,9 @@ const loadAllData = async () => {
   if (!token.value) return
   try {
     const [sumRes, appRes, cardRes] = await Promise.all([
-      fetch(`http://${HOST}/api/analytics/summary`, { headers: authHeaders() }),
-      fetch(`http://${HOST}/api/cards`, { headers: authHeaders() }),
-      fetch(`http://${HOST}/api/issued-cards`, { headers: authHeaders() })
+      fetch(`/api/analytics/summary`, { headers: authHeaders() }),
+      fetch(`/api/cards`, { headers: authHeaders() }),
+      fetch(`/api/issued-cards`, { headers: authHeaders() })
     ])
 
     if (sumRes.status === 401) return logout()
@@ -64,7 +64,7 @@ const loadAllData = async () => {
 }
 
 const approveApplication = async (id) => {
-  await fetch(`http://${HOST}/api/cards/${id}/status`, {
+  await fetch(`/api/cards/${id}/status`, {
     method: 'PATCH',
     headers: authHeaders(),
     body: JSON.stringify({ status: 'Approved' })
@@ -73,7 +73,7 @@ const approveApplication = async (id) => {
 }
 
 const deleteApplication = async (id) => {
-  await fetch(`http://${HOST}/api/cards/${id}`, {
+  await fetch(`/api/cards/${id}`, {
     method: 'DELETE',
     headers: authHeaders()
   })
@@ -85,7 +85,7 @@ const processPayment = async (cardId) => {
   const merchant = payMerchant.value[cardId] || 'Cloud Service'
   if (amount <= 0) return
 
-  const res = await fetch(`http://${HOST}/api/issued-cards/${cardId}/pay`, {
+  const res = await fetch(`/api/issued-cards/${cardId}/pay`, {
     method: 'POST',
     headers: authHeaders(),
     body: JSON.stringify({ merchant, amount })
@@ -104,7 +104,7 @@ const processPayment = async (cardId) => {
 
 const toggleFreeze = async (card) => {
   const nextStatus = card.status === 'Active' ? 'Frozen' : 'Active'
-  await fetch(`http://${HOST}/api/issued-cards/${card.id}/status`, {
+  await fetch(`/api/issued-cards/${card.id}/status`, {
     method: 'PATCH',
     headers: authHeaders(),
     body: JSON.stringify({ status: nextStatus })

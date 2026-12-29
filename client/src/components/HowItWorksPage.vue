@@ -10,7 +10,7 @@ const error = ref('')
 
 const fetchSteps = async () => {
   try {
-    const res = await fetch(`http://${HOST}/api/how-it-works`)
+    const res = await fetch(`/api/how-it-works`)
     if (!res.ok) throw new Error('Failed to load steps')
     pageData.value = await res.json()
   } catch (err) {

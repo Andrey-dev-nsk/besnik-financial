@@ -1,10 +1,15 @@
-import vue from '@vitejs/plugin-vue'
-import { defineConfig } from 'vite'
-import ui from "@nuxt/ui/vite"
+import { defineConfig } from "vite";
+import vue from "@vitejs/plugin-vue";
+import ui from "@nuxt/ui/vite";
 
 export default defineConfig({
-  plugins: [
-    vue(),
-    ui()
-  ]
-})
+  plugins: [vue(), ui()],
+  server: {
+    proxy: {
+      "/api": {
+        target: "http://localhost:5198",
+        changeOrigin: true,
+      },
+    },
+  },
+});

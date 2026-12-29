@@ -1,0 +1,49 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: besnik_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: csharp_maket
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d csharp_maket"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: besnik_api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=csharp_maket;Username=admin;Password=secret"
+      Jwt__Key: "BesnikSuperSecretFinancialKey2026_32CharsMin!"
+      Jwt__Issuer: "BesnikApi"
+      Jwt__Audience: "BesnikClient"
+      AdminAccount__Username: "admin"
+      AdminAccount__Password: "AdminPassword123!"
+
+  frontend:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: besnik_web
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  postgres_data:

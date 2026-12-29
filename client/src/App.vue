@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import FooterSection from './components/FooterSection.vue'
 
 const HOST = 'localhost:5198'
-const API_URL = `http://${HOST}/api/cards`
+const API_URL = `/api/cards`
 
 const isModalOpen = ref(false)
 const isLoading = ref(false)

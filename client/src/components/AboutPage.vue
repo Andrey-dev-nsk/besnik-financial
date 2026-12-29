@@ -10,7 +10,7 @@ const error = ref('')
 
 const fetchAboutData = async () => {
   try {
-    const res = await fetch(`http://${HOST}/api/about`)
+    const res = await fetch(`/api/about`)
     if (!res.ok) throw new Error('Failed to load company info')
     aboutData.value = await res.json()
   } catch (err) {
