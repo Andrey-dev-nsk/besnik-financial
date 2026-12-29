@@ -3,20 +3,43 @@ import { ref } from 'vue'
 
 defineEmits(['open-modal'])
 
+const HOST = 'localhost:5198'
 const isSubscribing = ref(false)
 const email = ref('')
 const subscribeMessage = ref('')
+const isError = ref(false)
 
-const handleSubscribe = () => {
+const handleSubscribe = async () => {
   if (!email.value) return
-  subscribeMessage.value = 'Спасибо! Вы подписаны на рассылку.'
-  email.value = ''
-  setTimeout(() => {
-    isSubscribing.value = false
-    subscribeMessage.value = ''
-  }, 2000)
+  subscribeMessage.value = ''
+  isError.value = false
+
+  try {
+    const res = await fetch(`http://${HOST}/api/subscribers`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email.value })
+    })
+
+    const data = await res.json().catch(() => ({}))
+
+    if (!res.ok) {
+      throw new Error(data.message || 'Subscription failed')
+    }
+
+    subscribeMessage.value = 'Thank you! You are subscribed.'
+    email.value = ''
+    setTimeout(() => {
+      isSubscribing.value = false
+      subscribeMessage.value = ''
+    }, 2000)
+  } catch (err) {
+    isError.value = true
+    subscribeMessage.value = err.message
+  }
 }
 </script>
+
 
 <template>
   <footer id="contact">
@@ -73,7 +96,7 @@ const handleSubscribe = () => {
             </button>
           </form>
 
-          <p v-if="subscribeMessage" class="text-xs font-bold text-[#1A1A1A]">
+          <p v-if="subscribeMessage" :class="isError ? 'text-red-900' : 'text-[#1A1A1A]'">
             {{ subscribeMessage }}
           </p>
         </div>
