@@ -1,6 +1,115 @@
-@server_HostAddress = http://localhost:5198
+@host = http://localhost:5198
 
-GET {{server_HostAddress}}/weatherforecast/
+### 1. Информация о компании (GET)
+GET {{host}}/api/about
 Accept: application/json
 
-###
+### 2. Шаги работы сервиса (GET)
+GET {{host}}/api/how-it-works
+Accept: application/json
+
+### 3. Список всех заявок на карты (GET)
+GET {{host}}/api/cards
+Accept: application/json
+
+### 4. Создать новую заявку на карту (POST)
+POST {{host}}/api/cards
+Content-Type: application/json
+
+{
+  "fullName": "Иван Петров",
+  "email": "ivan.petrov@company.ru",
+  "phone": "+7 (999) 555-44-33"
+}
+
+### 5. Изменить статус заявки с ID = 1 на Approved (PATCH)
+PATCH {{host}}/api/cards/1/status
+Content-Type: application/json
+
+{
+  "status": "Approved"
+}
+
+### 6. Подписаться на рассылку (POST)
+POST {{host}}/api/subscribers
+Content-Type: application/json
+
+{
+  "email": "news@company.ru"
+}
+
+### 7. Список всех подписчиков (GET)
+GET {{host}}/api/subscribers
+Accept: application/json
+
+### 8. Отправить сообщение в контакты (POST)
+POST {{host}}/api/contacts
+Content-Type: application/json
+
+{
+  "name": "Алексей Смирнов",
+  "email": "alex@business.ru",
+  "message": "Хотим подключить корпоративные карты для 15 сотрудников."
+}
+
+### 9. Список всех обращений (GET)
+GET {{host}}/api/contacts
+Accept: application/json
+
+### 10. Одобрить заявку ID=2 -> Автоматически выпустит карту VISA по алгоритму Луна!
+PATCH {{host}}/api/cards/2/status
+Content-Type: application/json
+
+{
+  "status": "Approved"
+}
+
+### 11. Посмотреть все выпущенные карты (GET)
+GET {{host}}/api/issued-cards
+Accept: application/json
+
+### 12. Провести оплату по карте ID=1 (начислится 1.5% кэшбэка)
+POST {{host}}/api/issued-cards/1/pay
+Content-Type: application/json
+
+{
+  "merchant": "AWS Cloud Services",
+  "amount": 20000
+}
+
+### 13. Заморозить карту ID=1 (Frozen) и попробовать снова оплатить (должен быть отказ)
+PATCH {{host}}/api/issued-cards/1/status
+Content-Type: application/json
+
+{
+  "status": "Frozen"
+}
+
+### 14. Живая финансовая аналитика по всей базе (GET)
+GET {{host}}/api/analytics/summary
+Accept: application/json
+### 15. Попытка зайти в аналитику БЕЗ токена (должен вернуть 401 Unauthorized!)
+GET {{host}}/api/analytics/summary
+Accept: application/json
+
+### 16. Вход администратора и получение JWT-токена (POST)
+# @name loginRequest
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "AdminPassword123!"
+}
+
+### 17. Запрос аналитики С ТОКЕНОМ (должен вернуть 200 OK!)
+@authToken = {loginRequest.response.body.token}
+
+GET {{host}}/api/analytics/summary
+Authorization: Bearer {{authToken}}
+Accept: application/json
+
+### 18. Просмотр всех выпущенных карт С ТОКЕНОМ (должен вернуть 200 OK!)
+GET {{host}}/api/issued-cards
+Authorization: Bearer {{authToken}}
+Accept: application/json

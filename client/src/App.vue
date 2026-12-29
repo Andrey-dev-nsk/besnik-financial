@@ -1,5 +1,8 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import AboutPage from './components/AboutPage.vue'
+import HowItWorksPage from './components/HowItWorksPage.vue'
+
 import StatsSection from './components/StatsSection.vue'
 import HandoffSection from './components/HandoffSection.vue'
 import FooterSection from './components/FooterSection.vue'
@@ -7,6 +10,8 @@ import FooterSection from './components/FooterSection.vue'
 
 const HOST = 'localhost:5198'
 const API_URL = `http://${HOST}/api/cards`
+
+const currentTab = ref('home')
 
 const isModalOpen = ref(false)
 const isLoading = ref(false)
@@ -77,15 +82,36 @@ onMounted(loadApplications)
       <!-- Шапка -->
       <header class="max-w-7xl 3xl:max-w-[1800px] mx-auto px-6 py-8 flex items-center justify-between">
 
-        <nav class="hidden sm:flex gap-8 text-xs font-semibold tracking-wider uppercase text-gray-500">
-          <a href="#about" class="hover:text-[#1A1A1A] transition">About</a>
-          <a href="#how" class="hover:text-[#1A1A1A] transition">How it works</a>
-          <a href="#contact" class="hover:text-[#1A1A1A] transition">Contact</a>
+             <nav class="hidden sm:flex gap-8 text-xs font-semibold tracking-wider uppercase text-gray-500">
+          <button
+            type="button"
+            @click="currentTab = 'about'"
+            :class="currentTab === 'about' ? 'text-[#1A1A1A] underline underline-offset-4' : 'hover:text-[#1A1A1A]'"
+            class="transition cursor-pointer uppercase"
+          >
+            About
+          </button>
+         <button
+        type="button"
+        @click="currentTab = 'how'"
+        :class="currentTab === 'how' ? 'text-[#1A1A1A] underline underline-offset-4' : 'hover:text-[#1A1A1A]'"
+        class="transition cursor-pointer uppercase"
+      >
+        How it works
+      </button>
+
+          <a href="#contact" @click="currentTab = 'home'" class="hover:text-[#1A1A1A] transition">Contact</a>
         </nav>
 
-        <div class="text-xl font-extrabold tracking-tight text-[#1A1A1A]">
+         <button
+          type="button"
+          @click="currentTab = 'home'"
+          class="text-xl font-extrabold tracking-tight text-[#1A1A1A] cursor-pointer"
+        >
           Besnik
-        </div>
+        </button>
+
+
 
         <!-- Иконка сумки со счётчиком -->
         <div class="relative">
@@ -104,6 +130,11 @@ onMounted(loadApplications)
           </span>
         </div>
       </header>
+
+            <AboutPage v-if="currentTab === 'about'" @back="currentTab = 'home'" @open-modal="isModalOpen = true" />
+            <HowItWorksPage v-else-if="currentTab === 'how'" @back="currentTab = 'home'" @open-modal="isModalOpen = true" />
+            <div v-else>
+
 
       <!-- Главный блок (начало) -->
       <main id="about" class="max-w-7xl 3xl:max-w-[1800px] mx-auto px-6 pt-6 pb-20">
@@ -200,6 +231,8 @@ onMounted(loadApplications)
 
       <StatsSection :customers-count="applicationsCount" />
       <HandoffSection />
+            </div>
+
       <FooterSection @open-modal="isModalOpen = true" />
 
 

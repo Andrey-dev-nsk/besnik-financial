@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261228091202_InitialCreate";
+    public override string LastMigrationId => "20261229072018_AddFinancialCoreTables";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -44,15 +44,191 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("FullName")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
 
                 b.Property<string>("Phone")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
 
                 b.HasKey("Id");
 
                 b.ToTable("CardApplications");
+            });
+
+        modelBuilder.Entity("server.Models.CardTransaction", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<decimal>("Amount")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<decimal>("CashbackEarned")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<int>("CorporateCardId")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Merchant")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("character varying(150)");
+
+                b.Property<string>("Type")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CorporateCardId");
+
+                b.ToTable("CardTransactions");
+            });
+
+        modelBuilder.Entity("server.Models.ContactMessage", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Email")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("Message")
+                    .IsRequired()
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.HasKey("Id");
+
+                b.ToTable("ContactMessages");
+            });
+
+        modelBuilder.Entity("server.Models.CorporateCard", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int>("ApplicationId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("CardNumber")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<decimal>("CashbackBalance")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<string>("Cvv")
+                    .IsRequired()
+                    .HasMaxLength(3)
+                    .HasColumnType("character varying(3)");
+
+                b.Property<string>("ExpiryDate")
+                    .IsRequired()
+                    .HasMaxLength(5)
+                    .HasColumnType("character varying(5)");
+
+                b.Property<string>("HolderName")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<DateTime>("IssuedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<decimal>("MonthlyLimit")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<decimal>("SpentThisMonth")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ApplicationId");
+
+                b.ToTable("CorporateCards");
+            });
+
+        modelBuilder.Entity("server.Models.Subscriber", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Email")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<DateTime>("SubscribedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.ToTable("Subscribers");
+            });
+
+        modelBuilder.Entity("server.Models.CardTransaction", b =>
+            {
+                b.HasOne("server.Models.CorporateCard", "CorporateCard")
+                    .WithMany("Transactions")
+                    .HasForeignKey("CorporateCardId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("CorporateCard");
+            });
+
+        modelBuilder.Entity("server.Models.CorporateCard", b =>
+            {
+                b.HasOne("server.Models.CardApplication", "Application")
+                    .WithMany()
+                    .HasForeignKey("ApplicationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Application");
+            });
+
+        modelBuilder.Entity("server.Models.CorporateCard", b =>
+            {
+                b.Navigation("Transactions");
             });
 #pragma warning restore 612, 618
     }

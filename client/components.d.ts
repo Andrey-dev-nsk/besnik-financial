@@ -11,8 +11,10 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    AboutPage: typeof import('./src/components/AboutPage.vue')['default']
     FooterSection: typeof import('./src/components/FooterSection.vue')['default']
     HandoffSection: typeof import('./src/components/HandoffSection.vue')['default']
+    HowItWorksPage: typeof import('./src/components/HowItWorksPage.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     StatsSection: typeof import('./src/components/StatsSection.vue')['default']
